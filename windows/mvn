@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# ============================================================
+#  mvn 包装器（给 Git Bash 用）
+#
+#  为什么需要它？
+#   1) Paper 1.8.8 的脚本把 "/c/Users/..." 这种 MSYS 路径直接传给 Maven，
+#      而 Maven 是 Windows 程序，看不懂这种路径（会变成 C:\c\Users\...）。
+#      这里自动用 cygpath 转成 Windows 路径。
+#   2) 强制用 JDK 8 跑 Maven。你的系统 JAVA_HOME 是 JDK 25，
+#      直接 mvn 会用 25 去编译 1.8.8，必挂。
+#
+#  用法：把它所在目录加进 PATH，然后像普通 mvn 一样用。
+# ============================================================
+. "$(dirname "$0")/env.sh"
+
+# JDK 8 路径转成 Windows 格式给 mvn.cmd
+export JAVA_HOME="$(cygpath -w "$PAPER_JAVA8")"
+
+args=()
+for a in "$@"; do
+  case "$a" in
+    # 只转换 -Dkey=/posix/absolute/path 这种参数
+    -D*=/*)
+      k="${a%%=*}"; v="${a#*=}"
+      a="${k}=$(cygpath -w "$v")"
+      ;;
+  esac
+  args+=("$a")
+done
+
+exec "$PAPER_MAVEN/bin/mvn.cmd" "${args[@]}"

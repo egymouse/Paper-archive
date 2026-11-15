@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Maven 全局设置（Paper 1.8.8 专用补充）
+
+  为什么需要这个文件？
+  Paper 1.8.8 的老 POM 只把 Spigot 的 Nexus 写进了 pluginRepositories，
+  没有写进 repositories；它依赖的 repo.md-5.net 又早已下线。
+  结果是 net.md-5:bungeecord-chat:1.8-SNAPSHOT 找不到，编译直接失败。
+
+  这里用「profile + 追加仓库」的方式补上，不改动仓库里的任何 pom。
+  对其他项目没有副作用，只是多两个可查询的仓库。
+-->
+<settings xmlns="http://maven.apache.org/SETTINGS/1.0.0"
+          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:schemaLocation="http://maven.apache.org/SETTINGS/1.0.0 https://maven.apache.org/xsd/settings-1.0.0.xsd">
+
+  <mirrors>
+    <!-- Paperclip 的 pom 把 Clojars 写成 http://clojars.org/repo，
+         Maven 3.9 出于安全会拦截所有 http 仓库（maven-default-http-blocker）。
+         这里用 mirror 把 id=clojars 的仓库改指到 https 地址。 -->
+    <mirror>
+      <id>clojars-https</id>
+      <name>Clojars over HTTPS</name>
+      <url>https://repo.clojars.org/</url>
+      <mirrorOf>clojars</mirrorOf>
+    </mirror>
+  </mirrors>
+
+  <profiles>
+    <profile>
+      <id>legacy-paper-repos</id>
+
+      <repositories>
+        <!-- Spigot 官方 Nexus：1.8.8 时代的 SNAPSHOT 都在这里 -->
+        <repository>
+          <id>spigotmc-public</id>
+          <url>https://hub.spigotmc.org/nexus/content/groups/public/</url>
+          <releases><enabled>true</enabled></releases>
+          <snapshots><enabled>true</enabled></snapshots>
+        </repository>
+
+        <!-- PaperMC 公共仓库：老构件常常在这里还有备份 -->
+        <repository>
+          <id>papermc-public</id>
+          <url>https://repo.papermc.io/repository/maven-public/</url>
+          <releases><enabled>true</enabled></releases>
+          <snapshots><enabled>false</enabled></snapshots>
+        </repository>
+      </repositories>
+
+      <pluginRepositories>
+        <!-- Paperclip 的 paperclip-maven-plugin:2.0.0 只在新地址仓库里；
+             老 pom 里写的 papermc.io/repo/... 现在返回 403 -->
+        <pluginRepository>
+          <id>papermc-public</id>
+          <url>https://repo.papermc.io/repository/maven-public/</url>
+          <releases><enabled>true</enabled></releases>
+          <snapshots><enabled>false</enabled></snapshots>
+        </pluginRepository>
+        <pluginRepository>
+          <id>spigotmc-public</id>
+          <url>https://hub.spigotmc.org/nexus/content/groups/public/</url>
+          <releases><enabled>true</enabled></releases>
+          <snapshots><enabled>true</enabled></snapshots>
+        </pluginRepository>
+      </pluginRepositories>
+    </profile>
+  </profiles>
+
+  <activeProfiles>
+    <activeProfile>legacy-paper-repos</activeProfile>
+  </activeProfiles>
+</settings>
