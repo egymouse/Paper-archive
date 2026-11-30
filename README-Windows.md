@@ -133,7 +133,7 @@ mvn -o -B -pl PaperSpigot-Server -am install -DskipTests
 mvn -B clean install
 
 # 打包成能跑的单文件服务端（~1 分钟）
-./paperclip.sh "$(pwd)"      # 注意：必须带仓库绝对路径这个参数！
+./paperclip.sh               # 参数可省略（默认取脚本所在目录）；带 "$(pwd)" 也行
 ```
 > Windows 下建议直接用 `windows\mvn`（或已加进 PATH 的那份）——它会自动切到 JDK 8，
 > 并把 `/c/...` 路径转成 `C:\...`。直接敲系统 `mvn` 会用 JDK 25，编译必失败。
@@ -310,7 +310,7 @@ grep -r "PacketPlayOutExhaustion" PaperSpigot-Server/src/main/java/net/minecraft
 | **Mojang 原版 jar 链接失效** | `remap.sh` 下载不到 1.8.8.jar | 你早就把这个 jar 提交进仓库了，`remap.sh` 被改成直接 `cp 1.8.8.jar`（你的 commit `7781117`） |
 | **重复补丁** | `Spigot-API-Patches` 有 23 个文件，但只有 22 个提交 | `0021` 和 `0022` 是同一个补丁（上游遗留问题），`git am` 会提示 "No changes -- Patch already applied"，无害；`rebuildPatches.sh` 会把它清理掉 |
 | **specialsource 插件报错** | `Invalid artifact dependency name, must be ... deprecation-mappings.csrg` | 你在 `0104` 补丁里注释掉了这个插件；它只做"旧废弃 API 名字重映射"，不影响编译和运行 |
-| **`paperclip.sh` 不带参数** | `cd: null directory`，随后 `vanillaMinecraft jar does not exist` | 它把 `$1` 当仓库根目录；必须 `./paperclip.sh "$(pwd)"`。而且它出错也会打印 "Build success!"，要看 `paperclip.jar` 是否真的生成 |
+| **`paperclip.sh` 不带参数** | `cd: null directory`，随后 `vanillaMinecraft jar does not exist!`（Maven 收到 `/Paperclip/minecraft_server.1.8.8.jar`），最后还打印假的 "Build success!"、`cp: cannot stat` | 已加固：`basedir` 默认取脚本所在目录、校验两个 jar 存在、用 `cygpath -w` 转 Windows 路径、失败退出非零且只在真的复制成功后报成功。旧写法 `./paperclip.sh "$(pwd)"` 仍然有效 |
 | **Clojars 是 http 地址** | `Blocked mirror for repositories: [clojars (http://clojars.org/repo)]` | Paperclip 依赖 `org.jbsdiff:jbsdiff` 来自 Clojars；在 `settings.xml` 里加 `<mirror>` 指到 `https://repo.clojars.org/` |
 | **Maven 报 "0 B at 0 B/s"** | 看起来像下载了空文件 | 其实多半是"本地已有、只是校验"的假象；核对 `~/.m2` 里文件大小即可，不用慌 |
 
