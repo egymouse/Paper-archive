@@ -1,0 +1,22 @@
+From c4d39f30d0c5d8ad8773de9293d55cdc7c8db3f7 Mon Sep 17 00:00:00 2001
+From: egymouse <93432838+egymouse@users.noreply.github.com>
+Date: Fri, 4 Dec 2026 11:38:59 +0800
+Subject: [PATCH] Updated specialsource to 1.2.5
+
+
+diff --git a/pom.xml b/pom.xml
+index 644305e68..6e3fa0764 100644
+--- a/pom.xml
++++ b/pom.xml
+@@ -229,7 +229,7 @@
+             <plugin>
+                 <groupId>net.md-5</groupId>
+                 <artifactId>specialsource-maven-plugin</artifactId>
+-		<version>1.2.3</version> <!-- paper - bump log4j -->
++		<version>1.2.5</version> <!-- paper - bump log4j -->
+                 <executions>
+                     <execution>
+                         <phase>package</phase>
+-- 
+2.56.1.windows.1
+
