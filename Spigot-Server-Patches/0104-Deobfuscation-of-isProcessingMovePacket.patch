@@ -1,0 +1,24 @@
+From 1c6c212bf8d978da28a5b8c1579c7d89a27d4bcc Mon Sep 17 00:00:00 2001
+From: egymouse <93432838+egymouse@users.noreply.github.com>
+Date: Mon, 21 Dec 2026 19:07:44 +0800
+Subject: [PATCH] Deobfuscation of isProcessingMovePacket
+
+
+diff --git a/src/main/java/net/minecraft/server/PlayerConnection.java b/src/main/java/net/minecraft/server/PlayerConnection.java
+index 4391ad7e7..84e586631 100644
+--- a/src/main/java/net/minecraft/server/PlayerConnection.java
++++ b/src/main/java/net/minecraft/server/PlayerConnection.java
+@@ -74,6 +74,10 @@ public class PlayerConnection implements PacketListenerPlayIn, IUpdatePlayerList
+     private int e;
+     private int f;
+     private int g;
++
++    /**
++     * isProcessingMovePacket
++     */
+     private boolean h;
+     private int i;
+     private long j;
+-- 
+2.56.1.windows.1
+
